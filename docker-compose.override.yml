@@ -1,0 +1,44 @@
+# Local development override - use with: docker-compose -f docker-compose.yml -f docker-compose.override.yml up
+
+version: '3.9'
+
+services:
+  safeguard-ai:
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - SAFEGUARD_ENABLE_AI=false
+    ports:
+      - "8080:8080"
+      - "5005:5005"  # Debug port
+    volumes:
+      - ./src:/app/src
+      - ./target:/app/target
+    command: >
+      java
+      -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      -Dspring.profiles.active=dev
+      -jar app.jar
+
+  # Optional: Postgres for future persistence
+  # postgres:
+  #   image: postgres:15-alpine
+  #   environment:
+  #     POSTGRES_DB: safeguard_db
+  #     POSTGRES_USER: admin
+  #     POSTGRES_PASSWORD: admin123
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres-data:/var/lib/postgresql/data
+
+  # Optional: Redis for caching
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-data:/data
+
+# volumes:
+#   postgres-data:
+#   redis-data:

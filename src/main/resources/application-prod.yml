@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: safeguard-ai
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: false
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+  error:
+    include-message: always
+    include-binding-errors: always
+  compression:
+    enabled: true
+    min-response-size: 1024
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+safeguard:
+  llm:
+    endpoint: ${LLM_ENDPOINT:http://localhost:8000/api/analyze}
+  enable:
+    ai: ${ENABLE_AI:false}
+
+logging:
+  level:
+    root: WARN
+    com.safeguard.ai: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: /app/logs/safeguard-ai.log
+    max-size: 100MB
+    max-history: 30
+    total-size-cap: 1GB
